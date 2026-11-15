@@ -628,34 +628,54 @@
 
     
       const _urlParams = new URLSearchParams(window.location.search);
-        const _rawLockedRole = 'admin';
-          const LOCKED_ROLE = (!_rawLockedRole || _rawLockedRole.indexOf('<' + '?') !== -1 || _rawLockedRole === 'undefined')
-              ? (_urlParams.get('view') || _urlParams.get('student') || 'admin')
-                  : _rawLockedRole;
-                    let CURRENT_VIEW = LOCKED_ROLE;
+    const _rawLockedRole = 'admin';
+    const LOCKED_ROLE = (!_rawLockedRole || _rawLockedRole.indexOf('<' + '?') !== -1 || _rawLockedRole === 'undefined')
+      ? (_urlParams.get('view') || _urlParams.get('student') || 'admin')
+      : _rawLockedRole;
+    let CURRENT_VIEW = LOCKED_ROLE;
 
-                      const _rawWeek = 'W9';
-                        let rawWeekVal = (!_rawWeek || _rawWeek.indexOf('<' + '?') !== -1 || _rawWeek === 'undefined')
-                            ? (_urlParams.get('week') || 'W9')
-                                : _rawWeek;
-                                  let SELECTED_WEEK = String(rawWeekVal).startsWith('W') ? String(rawWeekVal) : ('W' + rawWeekVal);
+    const _rawWeek = 'W10';
+    let rawWeekVal = (!_rawWeek || _rawWeek.indexOf('<' + '?') !== -1 || _rawWeek === 'undefined')
+      ? (_urlParams.get('week') || 'W10')
+      : (_urlParams.get('week') || _rawWeek);
+    let SELECTED_WEEK = String(rawWeekVal).startsWith('W') ? String(rawWeekVal) : ('W' + rawWeekVal);
 
-                                    const _rawDay = 'D4';
+    const _rawDay = 'D1';
+    let rawDayVal = (!_rawDay || _rawDay.indexOf('<' + '?') !== -1 || _rawDay === 'undefined')
+      ? (_urlParams.get('day') || 'D1')
+      : (_urlParams.get('day') || _rawDay);
+    let SELECTED_DAY = String(rawDayVal).startsWith('D') ? String(rawDayVal) : ('D' + rawDayVal);
 
-
-                                      let rawDayVal = (!_rawDay || _rawDay.indexOf('<' + '?') !== -1 || _rawDay === 'undefined')
-                                          ? (_urlParams.get('day') || 'D4')
-                                              : _rawDay;
-                                                let SELECTED_DAY = String(rawDayVal).startsWith('D') ? String(rawDayVal) : ('D' + rawDayVal);
-
-                                          
-                                                                                                                                                                                                                                                                                                                                         let SELECTED_COURSE_ID = "";
-    let DOC_TAB_MODE = "reading"; 
-
-
-
-    let STUDENT_SUBVIEW = "daily"; 
+    let SELECTED_COURSE_ID = "";
+    let DOC_TAB_MODE = "reading";
+    let STUDENT_SUBVIEW = "daily";
     let PORTAL_DATA = null;
+
+    function cleanDisplayMath(str) {
+      if (!str || typeof str !== 'string') return str || '';
+      return str
+        .replace(/\$\$([\s\S]*?)\$\$/g, '$1')
+        .replace(/\$([^$\n]+)\$/g, '$1')
+        .replace(/\\text\{([^}]*)\}/g, '$1')
+        .replace(/\\textbf\{([^}]*)\}/g, '$1')
+        .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '($1)/($2)')
+        .replace(/\\sqrt\{([^}]*)\}/g, 'sqrt($1)')
+        .replace(/\^\\circ/g, '°')
+        .replace(/\\circ/g, '°')
+        .replace(/\\pi\b/g, 'π')
+        .replace(/\\times\b/g, '×')
+        .replace(/\\cdot\b/g, '·')
+        .replace(/\\div\b/g, '÷')
+        .replace(/\\pm\b/g, '±')
+        .replace(/\\le\b|\\leq\b/g, '≤')
+        .replace(/\\ge\b|\\geq\b/g, '≥')
+        .replace(/\\ne\b|\\neq\b/g, '≠')
+        .replace(/\\approx\b/g, '≈')
+        .replace(/\\rightarrow\b|\\to\b/g, '→')
+        .replace(/^#{1,6}\s+(.*)$/gm, '━━━ $1 ━━━')
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/\*([^*\n]+)\*/g, '$1');
+    }
 
 let CACHED_RAW_INDEX_HTML = "";
 if (typeof google !== 'undefined' && google.script && google.script.run) {
@@ -846,21 +866,21 @@ if (typeof google !== 'undefined' && google.script && google.script.run) {
         ]
       },
       'N_ANIMAL': {
-        scope: 'Weeks 1–10 (Taxonomy, Reptiles, Swine Husbandry, Dairy Cattle Breeds & 4-Chamber Ruminant Digestion)',
-        prompt: 'Act as my 7th Grade Animal Science Exam Coach. Quiz me interactively across Unit 1 (Linnaean Taxonomy, Fish, Amphibians & Reptiles), Unit 2 (Swine Breeds & Husbandry), and Unit 3 (Dairy Cattle Breeds Holstein vs. Jersey & 4-Chamber Ruminant Digestion). Ask 1 question at a time and generate a Strengths & Weaknesses Report.',
+        scope: 'Weeks 1–10 (Linnaean Taxonomy, Lower Vertebrates, Swine Husbandry, Dairy Cattle & W10 Chickens / Poultry Science)',
+        prompt: 'Act as my 7th Grade Animal Science Exam Coach. Quiz me interactively across Unit 1 (Taxonomy & Reptiles), Unit 2 (Swine & Dairy Cattle), and Unit 3 (Week 10 Chickens: Gallus gallus domesticus, Avian Digestion Crop-Proventriculus-Gizzard, Egg Anatomy & 21-Day Incubation). Ask 1 question at a time and generate a Strengths & Weaknesses Report.',
         units: [
-          { name: 'Unit 1: Taxonomy, Lower Vertebrates & Reptiles (W1–W7)', items: ['Linnaean Classification: Kingdom, Phylum, Class, Order, Family, Genus, Species', 'Turtles (dorsal carapace fused to spine vs. ventral plastron), Snakes (Jacobson\'s organ, egg tooth), Alligators (U-shaped snout) vs. Crocodiles (V-shaped snout)'] },
-          { name: 'Unit 2: Swine Husbandry — Sus scrofa domesticus (W8)', items: ['Swine Terms: Boar (intact male), Sow (mature female), Gilt (young female), Barrow (castrated male), Farrowing (birthing)', 'Monogastric digestion, hybrid vigor, and 95°F supplemental heat required for newborn piglets'] },
-          { name: 'Unit 3: Dairy Cattle & Ruminant Digestion (W9–W10)', items: ['Holstein-Friesian (black & white, ~1,500 lbs, highest milk volume) vs. Jersey (fawn, ~900 lbs, highest 4.5–5.5% butterfat for butter/cheese)', 'Bovine Terms: Heifer, Cow, Bull, Steer, 9-month (283-day) gestation, Mastitis (udder infection)', '4 Ruminant Stomach Chambers in strict order: 1. Rumen (paunch fermentation), 2. Reticulum (honeycomb/hardware trap), 3. Omasum (manyplies water absorption), 4. Abomasum (true acid/enzyme stomach)'] }
+          { name: 'Unit 1: Taxonomy, Lower Vertebrates & Reptiles (W1–W7)', items: ['Linnaean Classification: Kingdom, Phylum, Class, Order, Family, Genus, Species', 'Turtles (dorsal carapace fused to spine vs. ventral plastron), Snakes (Jacobson\'s organ), Alligators (U-shaped snout) vs. Crocodiles (V-shaped snout)'] },
+          { name: 'Unit 2: Swine & Dairy Cattle Husbandry (W8–W9)', items: ['Swine Terms: Boar, Sow, Gilt, Barrow, Farrowing & 95°F piglet brooding heat', 'Dairy Cattle: Holstein-Friesian (highest milk volume) vs. Jersey (highest 4.5–5.5% butterfat) & 4 ruminant stomach chambers (Rumen, Reticulum, Omasum, Abomasum)'] },
+          { name: 'Unit 3: Chickens — Poultry Science, Avian Digestion & Egg Production (W10)', items: ['Taxonomy & Terms: Gallus gallus domesticus, Rooster (Cock), Hen, Pullet (<1 yr female), Cockerel (<1 yr male), Chick, Capon', 'Avian Digestive Pathway: Beak (no teeth) -> Esophagus -> Crop (storage/softening) -> Proventriculus (glandular acid/pepsin stomach) -> Gizzard / Ventriculus (muscular mechanical grinding with insoluble grit) -> Small Intestine -> Ceca -> Cloaca / Vent', 'Egg Formation (~24–26 hrs, 14–16 hr photoperiod, 4.0–4.5g CaCO3 shell in uterus, chalazae anchors, bloom cuticle) & Incubation (21 days at 99.5°F, 50–55% humidity Days 1–18, 65–70% lockdown Days 19–21)'] }
         ],
-        defensePrompt: 'List the 4 ruminant stomach chambers in exact order (1 to 4) with each chamber\'s job, and compare Holstein-Friesian vs. Jersey cattle based on your Week 9 Kitchen Dairy Audit.',
+        defensePrompt: 'Trace the pathway of whole grain through a chicken\'s digestive tract (Crop -> Proventriculus -> Gizzard with insoluble grit -> Cloaca) and explain the 4 rules of 21-day chicken egg incubation.',
         questions: [
           { unit: 'Unit 1', q: 'In a turtle\'s anatomy, what is the difference between the carapace and the plastron?', opts: ['Carapace is the top (dorsal) shell fused to the spine/ribs; plastron is the bottom (ventral) shell', 'Carapace is the beak; plastron is the tail', 'Carapace is the bottom shell; plastron is the top shell', 'Only tortoises have a carapace'], ans: 0, exp: 'The carapace is the upper dorsal shell fused to the turtle\'s vertebrae and ribs, while the plastron is the lower ventral plate.' },
-          { unit: 'Unit 1', q: 'How can you distinguish an American Alligator from a Crocodile by looking at its snout?', opts: ['Alligators have a broad U-shaped snout; crocodiles have a narrow V-shaped snout', 'Alligators have a V-shaped snout; crocodiles have a U-shaped snout', 'Alligators live only in saltwater oceans', 'Crocodiles have a 2-chambered heart'], ans: 0, exp: 'Alligators have a wide, rounded U-shaped snout suited for crushing turtle shells in freshwater, while crocodiles have a narrow V-shaped snout and salt glands.' },
-          { unit: 'Unit 2', q: 'In swine husbandry, what is the correct term for a young female pig that has not yet farrowed (given birth) to a litter, and what temperature do newborn piglets need?', opts: ['Sow; 65°F', 'Gilt; 95°F supplemental heat', 'Barrow; 80°F', 'Heifer; 95°F'], ans: 1, exp: 'A young female pig before her first litter is a gilt (a mature mother is a sow), and newborn piglets need ~95°F heat to prevent hypothermia.' },
-          { unit: 'Unit 3', q: 'How do Holstein-Friesian and Jersey dairy cattle compare in milk production?', opts: ['Holsteins (black & white) produce the highest volume of fluid milk; Jerseys (smaller fawn cows) produce the richest butterfat percentage (4.5–5.5%)', 'Jerseys weigh 1,800 lbs and produce low-fat milk', 'Holsteins are raised strictly for wool', 'Both breeds have a 3-month gestation'], ans: 0, exp: 'Holsteins lead in total fluid gallon volume, while smaller Jerseys excel in high butterfat and protein density ideal for butter and cheese.' },
-          { unit: 'Unit 3', q: 'What is the exact sequence (1 to 4) of the four stomach compartments in a ruminant cow?', opts: ['1. Abomasum -> 2. Rumen -> 3. Omasum -> 4. Reticulum', '1. Rumen -> 2. Reticulum -> 3. Omasum -> 4. Abomasum', '1. Rumen -> 2. Omasum -> 3. Reticulum -> 4. Abomasum', '1. Reticulum -> 2. Rumen -> 3. Abomasum -> 4. Omasum'], ans: 1, exp: 'Feed travels through 1. Rumen (fermentation vat), 2. Reticulum (honeycomb/cud formation), 3. Omasum (water absorption), and 4. Abomasum (true acid stomach).' },
-          { unit: 'Unit 3', q: 'What is a "heifer," and what is "mastitis" in dairy cattle management?', opts: ['A castrated male; a hoof bruise', 'A young female bovine before her first calf; inflammation/infection of the mammary udder', 'A mature bull; a vitamin deficiency', 'A newborn calf; a stomach chamber'], ans: 1, exp: 'A heifer is a young female cow prior to calving, and mastitis is a bacterial udder infection prevented by strict milking sanitation.' }
+          { unit: 'Unit 2', q: 'In swine husbandry, what is the correct term for a young female pig that has not yet farrowed (given birth), and how do Holstein and Jersey dairy cows compare?', opts: ['Sow; Jerseys give more fluid volume', 'Gilt; Holsteins produce the highest fluid milk volume while Jerseys produce the richest butterfat (4.5–5.5%)', 'Barrow; both are beef breeds', 'Pullet; Holsteins have 1 stomach'], ans: 1, exp: 'A gilt is a young female pig before her first litter; Holsteins lead in fluid milk volume while Jerseys excel in butterfat percentage.' },
+          { unit: 'Unit 2', q: 'What is the exact sequence (1 to 4) of the four stomach compartments in a ruminant cow?', opts: ['1. Abomasum -> 2. Rumen -> 3. Omasum -> 4. Reticulum', '1. Rumen -> 2. Reticulum -> 3. Omasum -> 4. Abomasum', '1. Rumen -> 2. Omasum -> 3. Reticulum -> 4. Abomasum', '1. Crop -> 2. Gizzard -> 3. Omasum -> 4. Abomasum'], ans: 1, exp: 'Ruminant feed travels through 1. Rumen, 2. Reticulum, 3. Omasum, and 4. Abomasum.' },
+          { unit: 'Unit 3', q: 'Because chickens (Gallus gallus domesticus) have no teeth, how do the Crop, Proventriculus, and Gizzard (Ventriculus) work together to digest whole grains?', opts: ['The gizzard secretes milk and the crop grinds stones', 'The Crop stores and moistens feed; the Proventriculus adds hydrochloric acid and pepsin enzymes; the thick muscular Gizzard mechanically crushes grain using swallowed insoluble grit', 'The crop chews food with teeth', 'Chickens have 4 ruminant stomachs'], ans: 1, exp: 'The crop stores/softens grain, the proventriculus secretes acid/enzymes, and the muscular gizzard grinds hard seeds using insoluble granite/flint grit.' },
+          { unit: 'Unit 3', q: 'In poultry terminology, what is the difference between a Pullet and a Hen, and how many hours of light per day do laying hens need for peak egg production?', opts: ['A pullet is a young female chicken under 1 year old (or before laying); a hen is a mature adult female; laying hens need 14–16 hours of light daily', 'A pullet is a male rooster; hens need 4 hours of light', 'A pullet is a duck; hens need 24 hours of darkness', 'They are identical'], ans: 0, exp: 'A pullet is an immature female chicken (<1 year), a hen is a mature female, and a 14–16 hour photoperiod stimulates the pituitary gland to release LH for daily ovulation.' },
+          { unit: 'Unit 3', q: 'What are the standard temperature, duration, and Day 19–21 "Lockdown" rules for incubating fertilized chicken eggs?', opts: ['105°F for 14 days; never turn eggs', '21 days at 99.5°F (forced-air); turn 3–5 times daily Days 1–18 at 50–55% humidity; stop turning on Day 18 and raise humidity to 65–70% for Days 19–21 Lockdown', '90°F for 30 days in water', '99.5°F for 45 days'], ans: 1, exp: 'Chicken eggs incubate for 21 days at 99.5°F, with turning stopped on Day 18 and humidity increased to 65–70% so the chick can pip without sticking to the shell membrane.' }
         ]
       },
       'N_HIST': {
@@ -1022,7 +1042,11 @@ if (typeof google !== 'undefined' && google.script && google.script.run) {
     function onDayChange(newDay) {
       SELECTED_DAY = newDay;
       STUDENT_SUBVIEW = 'daily';
-      if (newDay === 'D5') DOC_TAB_MODE = 'quiz';
+      if (newDay === 'D5') {
+        DOC_TAB_MODE = 'quiz';
+      } else if (DOC_TAB_MODE === 'quiz') {
+        DOC_TAB_MODE = 'reading';
+      }
       renderApp();
     }
 
@@ -1204,9 +1228,12 @@ function renderApp() {
             <div class="control-group">
               <span class="control-label">Select Day</span>
               <select onchange="onDayChange(this.value)">
-                ${Object.keys(DAY_LABELS).map(dKey => `
-                  <option value="${dKey}" ${dKey === SELECTED_DAY ? 'selected' : ''}>${DAY_LABELS[dKey]}</option>
-                `).join('')}
+                ${Object.keys(DAY_LABELS).map(dKey => {
+                  const activeC = myCourses.find(c => c.id === SELECTED_COURSE_ID) || myCourses[0];
+                  const sDays = (activeC && Array.isArray(activeC.scheduledDays) && activeC.scheduledDays.length) ? activeC.scheduledDays : ['D1','D2','D3','D4','D5'];
+                  const offTag = sDays.includes(dKey) ? '' : ' (Off)';
+                  return `<option value="${dKey}" ${dKey === SELECTED_DAY ? 'selected' : ''}>${DAY_LABELS[dKey]}${offTag}</option>`;
+                }).join('')}
               </select>
             </div>
 
@@ -1661,36 +1688,56 @@ function downloadStandaloneIndex() {
       const themeIcon = isAsh ? '🎀' : '🦆';
       const tutorTitle = isAsh ? '🐱 Hello Kitty Socratic Study Helper' : '🦆 Timber Lodge Socratic Field Guide';
 
-      const dayPlanText = (course.dailyPlan && course.dailyPlan[SELECTED_DAY]) || course.missionTask;
-      const isTodayDone = Boolean(course.dayStatus && course.dayStatus[SELECTED_DAY]) || Boolean(course.dailyDone);
+      const schedDays = (Array.isArray(course.scheduledDays) && course.scheduledDays.length)
+        ? course.scheduledDays
+        : ['D1','D2','D3','D4','D5'];
+      const isScheduledToday = schedDays.includes(SELECTED_DAY);
+
+      const rawDayPlanText = (course.dailyPlan && course.dailyPlan[SELECTED_DAY]) || course.missionTask || '';
+      const dayPlanText = cleanDisplayMath(rawDayPlanText);
+      const isTodayDone = Boolean(course.dayStatus && course.dayStatus[SELECTED_DAY]);
       const examDiag = getCourseExamDiagnostic(course);
 
-      let activeContentText = course.readingText || '';
-      if (DOC_TAB_MODE === 'worksheet') activeContentText = course.worksheetText || course.readingText;
-      if (DOC_TAB_MODE === 'quiz') activeContentText = course.quizText || 'Friday Mastery Quiz questions open in Google Docs.';
+      const dayReading = (course.dailyReading && course.dailyReading[SELECTED_DAY])
+        ? course.dailyReading[SELECTED_DAY]
+        : (course.readingText || '');
+      const dayWorksheet = (course.dailyWorksheet && course.dailyWorksheet[SELECTED_DAY])
+        ? course.dailyWorksheet[SELECTED_DAY]
+        : (course.worksheetText || dayReading || '');
+      const weekQuizText = course.quizText || 'Friday Mastery Quiz questions open in Google Docs.';
 
-      const chatHistory = TUTOR_HISTORY[course.id] || [
+      let rawActiveContent = dayReading;
+      if (DOC_TAB_MODE === 'worksheet') rawActiveContent = dayWorksheet;
+      if (DOC_TAB_MODE === 'quiz') rawActiveContent = weekQuizText;
+      const activeContentText = cleanDisplayMath(rawActiveContent);
+
+      const activeDayDocUrl = (DOC_TAB_MODE === 'quiz')
+        ? (course.quizUrl || (course.dailyDocUrls && course.dailyDocUrls.QUIZ) || '')
+        : ((course.dailyDocUrls && course.dailyDocUrls[SELECTED_DAY]) || course.submittedLink || course.docUrl || '');
+
+      const chatHistory = TUTOR_HISTORY[course.id + '_' + SELECTED_DAY] || [
         {
           role: 'tutor',
           text: isAsh
-            ? `Hi Ash! 🎀 Welcome to ${course.subject} (${SELECTED_WEEK}, ${DAY_LABELS[SELECTED_DAY]}). Ask me any question about today's reading or worksheet and we'll work through it step-by-step!`
-            : `Hey Nolan! 🦆 Ready for ${course.subject} (${SELECTED_WEEK}, ${DAY_LABELS[SELECTED_DAY]}). Let me know what part of today's reading or problem set you want to tackle!`
+            ? `Hi Ash! 🎀 Welcome to ${course.subject} (${SELECTED_WEEK}, ${DAY_LABELS[SELECTED_DAY]}). Ask me any question about today's ${DAY_LABELS[SELECTED_DAY]} reading or worksheet and we'll work through it step-by-step!`
+            : `Hey Nolan! 🦆 Ready for ${course.subject} (${SELECTED_WEEK}, ${DAY_LABELS[SELECTED_DAY]}). Let me know what part of today's ${DAY_LABELS[SELECTED_DAY]} reading or problem set you want to tackle!`
         }
       ];
 
       container.innerHTML = `
         <!-- 5-DAY PROGRESS BAR FOR THIS CLASS -->
-
         <div class="day-strip">
           ${Object.keys(DAY_LABELS).map(dKey => {
             const dDone = course.dayStatus && course.dayStatus[dKey];
             const isSel = dKey === SELECTED_DAY;
+            const dSched = schedDays.includes(dKey);
             return `
-              <div class="day-pill ${isSel ? 'active' : ''} ${dDone ? 'done-day' : ''}" onclick="onDayChange('${dKey}')">
-                ${dDone ? '✓ ' : ''}${DAY_LABELS[dKey]}
+              <div class="day-pill ${isSel ? 'active' : ''} ${dDone ? 'done-day' : ''}"
+                   style="${!dSched && !isSel ? 'opacity:0.62; border-style:dashed;' : ''}"
+                   onclick="onDayChange('${dKey}')">
+                ${dDone ? '✓ ' : (!dSched ? '⏸ ' : '')}${DAY_LABELS[dKey]}${!dSched ? ' (Off)' : ''}
               </div>
             `;
-
           }).join('')}
         </div>
 
@@ -1699,19 +1746,21 @@ function downloadStandaloneIndex() {
           <div class="panel">
             <div class="panel-header">
               <div>
-                <h2 class="panel-title">${themeIcon} ${course.subject} — ${SELECTED_WEEK}</h2>
+                <h2 class="panel-title">${themeIcon} ${course.subject} — ${SELECTED_WEEK} (${DAY_LABELS[SELECTED_DAY]})</h2>
                 <div class="brand-sub">
-                  Source: ${course.sourceRef} • Current Grade: <strong>${course.score}</strong>
+                  Source: ${course.sourceRef} • Schedule: <strong>${schedDays.length} Days/Week</strong> • Current Grade: <strong>${course.score}</strong>
                   ${examDiag ? ` • 🎯 Exam Diagnostic: <strong>${examDiag.masteryPct} (${examDiag.correct})</strong>` : ''}
                 </div>
               </div>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button class="btn" onclick="launchFullScreenDoc('${course.id}', '${DOC_TAB_MODE === 'quiz' ? 'Quiz' : 'Assignment'}', this)">
-                  ⛶ Open Full-Screen Editable Google Doc
+                <button class="btn" onclick="launchFullScreenDoc('${course.id}', 'Assignment', this, '${SELECTED_DAY}')">
+                  📝 Open ${DAY_LABELS[SELECTED_DAY]} Google Doc
+                </button>
+                <button class="btn btn-secondary" onclick="launchFullScreenDoc('${course.id}', 'Quiz', this, 'D5')">
+                  🏆 Open Friday Quiz Google Doc
                 </button>
                 <button class="btn btn-exam-toggle" onclick="toggleStudentExamHub('exam_prep')">
                   🎯 Semester Exam Prep
-
                 </button>
                 ${course.notebookUrl ? `
                   <a class="btn btn-secondary" href="${course.notebookUrl}" target="_blank">
@@ -1722,20 +1771,20 @@ function downloadStandaloneIndex() {
             </div>
 
             <!-- TODAY'S SPECIFIC DAY BREAKDOWN BANNER -->
-            <div class="daily-focus-banner">
-              📅 <strong>${DAY_LABELS[SELECTED_DAY]} Plan:</strong> ${dayPlanText}
+            <div class="daily-focus-banner" style="${!isScheduledToday ? 'background:#f8fafc; border-left-color:#94a3b8; color:#475569;' : ''}">
+              📅 <strong>${DAY_LABELS[SELECTED_DAY]} Plan${!isScheduledToday ? ' (Unscheduled / Off Day)' : ''}:</strong> ${dayPlanText}
             </div>
 
             <!-- MODE SWITCH BUTTONS: READING / WORKSHEET / QUIZ -->
             <div class="mode-tabs">
               <button class="mode-tab ${DOC_TAB_MODE === 'reading' ? 'active' : ''}" onclick="setDocTab('reading')">
-                📖 1. Required Reading
+                📖 1. Required Reading (${SELECTED_DAY})
               </button>
               <button class="mode-tab ${DOC_TAB_MODE === 'worksheet' ? 'active' : ''}" onclick="setDocTab('worksheet')">
-                📝 2. Daily Worksheet
+                📝 2. Daily Worksheet (${SELECTED_DAY})
               </button>
               <button class="mode-tab ${DOC_TAB_MODE === 'quiz' ? 'active' : ''}" onclick="setDocTab('quiz')">
-                🏆 3. Friday Quiz
+                🏆 3. Friday Quiz (${SELECTED_WEEK})
               </button>
             </div>
 
@@ -1756,13 +1805,13 @@ function downloadStandaloneIndex() {
               <div class="tutor-window" id="tutorChatBox">
                 ${chatHistory.map(item => `
                   <div class="chat-bubble ${item.role === 'tutor' ? 'chat-tutor' : 'chat-student'}">
-                    <strong>${item.role === 'tutor' ? 'Tutor:' : course.cadet + ':'}</strong> ${item.text}
+                    <strong>${item.role === 'tutor' ? 'Tutor:' : course.cadet + ':'}</strong> ${cleanDisplayMath(item.text)}
                   </div>
                 `).join('')}
               </div>
 
               <div style="display:flex; gap:8px;">
-                <input type="text" id="tutorInput" style="flex:1;" placeholder="Ask a question about ${course.subject}..." onkeydown="if(event.key==='Enter') sendTutorQuestion('${course.id}')">
+                <input type="text" id="tutorInput" style="flex:1;" placeholder="Ask a question about ${course.subject} (${DAY_LABELS[SELECTED_DAY]})..." onkeydown="if(event.key==='Enter') sendTutorQuestion('${course.id}')">
                 <button class="btn" id="tutorSendBtn" onclick="sendTutorQuestion('${course.id}')">Ask Tutor</button>
               </div>
             </div>
@@ -1770,18 +1819,17 @@ function downloadStandaloneIndex() {
             <!-- TURN-IN & COMPLETE CLASS FOR THE DAY WINDOW -->
             <div class="panel">
               <div class="panel-header">
-                <h3 class="panel-title">📬 Turn-In & Daily Class Completion</h3>
-                <span class="status-chip ${isTodayDone ? 'chip-done' : 'chip-missing'}">
-                  ${isTodayDone ? '✓ COMPLETED FOR ' + SELECTED_DAY : 'IN PROGRESS (' + SELECTED_DAY + ')'}
+                <h3 class="panel-title">📬 Turn-In & Daily Class Completion (${DAY_LABELS[SELECTED_DAY]})</h3>
+                <span class="status-chip ${isTodayDone ? 'chip-done' : (!isScheduledToday ? 'chip-warn' : 'chip-missing')}">
+                  ${isTodayDone ? '✓ COMPLETED FOR ' + SELECTED_DAY : (!isScheduledToday ? '⏸ OFF DAY (' + SELECTED_DAY + ')' : 'IN PROGRESS (' + SELECTED_DAY + ')')}
                 </span>
               </div>
 
               <div style="display:flex; flex-direction:column; gap:12px;">
                 <div>
-                  <label class="control-label">Paste Google Doc / Assignment Link to Turn In</label>
+                  <label class="control-label">Paste ${DAY_LABELS[SELECTED_DAY]} Google Doc / Assignment Link to Turn In</label>
                   <input type="url" id="turnInLink" style="width:100%; margin-top:4px;"
-                    value="${course.submittedLink || course.docUrl || ''}"
-
+                    value="${activeDayDocUrl}"
                     placeholder="https://docs.google.com/document/d/...">
                 </div>
 
@@ -1793,25 +1841,24 @@ function downloadStandaloneIndex() {
 
                 ${course.feedback ? `
                   <div class="daily-focus-banner" style="margin:0;">
-                    <strong>Latest Feedback:</strong><br>${course.feedback}
+                    <strong>Latest Feedback:</strong><br>${cleanDisplayMath(course.feedback)}
                   </div>
                 ` : ''}
 
                 <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;">
                   <button class="btn" style="flex:1; justify-content:center;" onclick="turnInStudentWork('${course.id}', this)">
-                    📤 Turn In Assignment & Grade
+                    📤 Turn In ${SELECTED_DAY} Assignment & Grade
                   </button>
 
                   ${!isTodayDone ? `
                     <button class="btn btn-success" style="flex:1; justify-content:center;" onclick="markDayCompletion('${course.id}', '${SELECTED_DAY}', true, this)">
-                      ✅ Complete Class for the Day (${SELECTED_DAY})
+                      ✅ Complete Class for ${DAY_LABELS[SELECTED_DAY]}
                     </button>
                   ` : `
                     <button class="btn btn-secondary" style="flex:1; justify-content:center;" onclick="markDayCompletion('${course.id}', '${SELECTED_DAY}', false, this)">
                       ↩ Reopen ${SELECTED_DAY}
                     </button>
                   `}
-
                 </div>
               </div>
             </div>
@@ -1844,7 +1891,6 @@ function downloadStandaloneIndex() {
       const examReadiness = (PORTAL_DATA && PORTAL_DATA.examReadiness) ? PORTAL_DATA.examReadiness : { Ash: {}, Nolan: {} };
 
       const ashExamEntries = Object.values(examReadiness.Ash || {}).map(sanitizeExamDiagnostic);
-
       const nolanExamEntries = Object.values(examReadiness.Nolan || {}).map(sanitizeExamDiagnostic);
 
       container.innerHTML = `
@@ -1867,7 +1913,6 @@ function downloadStandaloneIndex() {
                   <button class="btn" style="background:#ff3385; padding:6px 10px; font-size:0.78rem;" onclick="switchAdminPreview('ash', 'daily')">Open Ash Portal</button>
                   <button class="btn btn-exam-toggle" style="padding:6px 10px; font-size:0.78rem;" onclick="switchAdminPreview('ash', 'exam_prep')">🎯 Ash Exam Hub</button>
                   <a class="btn btn-secondary" style="padding:6px 10px; font-size:0.78rem;" href="${ashLink}" target="_blank">New Tab ↗</a>
-
                 </div>
               </div>
 
@@ -1918,8 +1963,6 @@ function downloadStandaloneIndex() {
             </div>
           </div>
 
-
-
         </div>
 
         <!-- SEMESTER EXAM DIAGNOSTIC READINESS OVERVIEW PANEL -->
@@ -1928,7 +1971,6 @@ function downloadStandaloneIndex() {
             <div>
               <h2 class="panel-title">🎯 Semester Exam Diagnostic Readiness & Weak-Unit Tracker (Day 1 to Today)</h2>
               <div class="brand-sub">Live diagnostic scores, unit strengths/weaknesses, and AI-proof defenses synced from Ash and Nolan's Semester Exam Prep Hubs.</div>
-
             </div>
             <div style="display:flex; gap:8px;">
               <button class="btn btn-exam-toggle" onclick="switchAdminPreview('ash', 'exam_prep')">🎀 Open Ash Exam Hub</button>
@@ -1937,29 +1979,16 @@ function downloadStandaloneIndex() {
           </div>
 
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(420px, 1fr)); gap:16px;">
-
             <!-- ASH EXAM DIAGNOSTICS -->
-
-
-
-
             <div style="border:1px solid #fbcfe8; background:#fff9fb; border-radius:12px; padding:14px;">
-
-
-
-    <div style="font-weight:700; color:#be185d; margin-bottom:8px; font-size:0.95rem;">
-
-                  🎀 Ash (9th Grade) – Synced Exam Diagnostics (${ashExamEntries.length === 0 ? 'Awaiting First Diagnostic • 0/7 Logged' : ashExamEntries.length + '/7 Courses Logged'})
-                    </div>
-
-
-  ${ashExamEntries.length === 0 ? `
-      <div style="font-size:0.84rem; color:var(--text-muted); background:rgba(255,255,255,0.7); padding:10px 12px; border-radius:8px; border:1px dashed #fbcfe8; line-height:1.45;">
-            ✨ <strong>Ready for Semester Diagnostics:</strong> No exam diagnostics recorded yet. Click <strong>🎯 Ash Exam Hub</strong> above to take course diagnostics and sync mastery scores!
-
+              <div style="font-weight:700; color:#be185d; margin-bottom:8px; font-size:0.95rem;">
+                🎀 Ash (9th Grade) – Synced Exam Diagnostics (${ashExamEntries.length === 0 ? 'Awaiting First Diagnostic • 0/7 Logged' : ashExamEntries.length + '/7 Courses Logged'})
+              </div>
+              ${ashExamEntries.length === 0 ? `
+                <div style="font-size:0.84rem; color:var(--text-muted); background:rgba(255,255,255,0.7); padding:10px 12px; border-radius:8px; border:1px dashed #fbcfe8; line-height:1.45;">
+                  ✨ <strong>Ready for Semester Diagnostics:</strong> No exam diagnostics recorded yet. Click <strong>🎯 Ash Exam Hub</strong> above to take course diagnostics and sync mastery scores!
                 </div>
-
-                   ` : ashExamEntries.map(d => `
+              ` : ashExamEntries.map(d => `
                 <div style="padding:8px 0; border-bottom:1px solid #fce7f3; font-size:0.82rem;">
                   <div style="display:flex; justify-content:space-between; font-weight:700;">
                     <span>${d.courseTitle || 'Course'}</span>
@@ -1969,25 +1998,20 @@ function downloadStandaloneIndex() {
                   <div style="color:${String(d.weakUnits || '').indexOf('None') !== -1 ? '#166534' : '#b45309'}; font-size:0.76rem; font-weight:600;">
                     Priority Review (<80%): ${d.weakUnits || 'None'}
                   </div>
-
                 </div>
               `).join('')}
+            </div>
+
             <!-- NOLAN EXAM DIAGNOSTICS -->
             <div style="border:1px solid #cbd5e1; background:#f8fafc; border-radius:12px; padding:14px;">
-
               <div style="font-weight:700; color:#1b4d3e; margin-bottom:8px; font-size:0.95rem;">
-
-                    🦆 Nolan (7th Grade) – Synced Exam Diagnostics (${nolanExamEntries.length === 0 ? 'Awaiting First Diagnostic • 0/7 Logged' : nolanExamEntries.length + '/7 Courses Logged'})
+                🦆 Nolan (7th Grade) – Synced Exam Diagnostics (${nolanExamEntries.length === 0 ? 'Awaiting First Diagnostic • 0/7 Logged' : nolanExamEntries.length + '/7 Courses Logged'})
               </div>
-
-  ${nolanExamEntries.length === 0 ? `
-      <div style="font-size:0.84rem; color:var(--text-muted); background:rgba(255,255,255,0.7); padding:10px 12px; border-radius:8px; border:1px dashed #cbd5e1; line-height:1.45;">
-            ✨ <strong>Ready for Semester Diagnostics:</strong> No exam diagnostics recorded yet. Click <strong>🎯 Nolan Exam Hub</strong> above to take course diagnostics and sync mastery scores!
+              ${nolanExamEntries.length === 0 ? `
+                <div style="font-size:0.84rem; color:var(--text-muted); background:rgba(255,255,255,0.7); padding:10px 12px; border-radius:8px; border:1px dashed #cbd5e1; line-height:1.45;">
+                  ✨ <strong>Ready for Semester Diagnostics:</strong> No exam diagnostics recorded yet. Click <strong>🎯 Nolan Exam Hub</strong> above to take course diagnostics and sync mastery scores!
                 </div>
-
-
-                  ` : nolanExamEntries.map(d => `
-
+              ` : nolanExamEntries.map(d => `
                 <div style="padding:8px 0; border-bottom:1px solid #e2e8f0; font-size:0.82rem;">
                   <div style="display:flex; justify-content:space-between; font-weight:700;">
                     <span>${d.courseTitle || 'Course'}</span>
@@ -2008,7 +2032,7 @@ function downloadStandaloneIndex() {
           <div class="panel-header">
             <div>
               <h2 class="panel-title">📋 Weekly Assignment Status Matrix (${SELECTED_WEEK} — ${DAY_LABELS[SELECTED_DAY]})</h2>
-              <div class="brand-sub">Click any M/T/W/Th/F box to toggle daily completion, click "Complete Day (No Grade)" when grading isn't needed, or run Gemini 3.8 Flash Grader.</div>
+              <div class="brand-sub">Click any M/T/W/Th/F box to toggle daily completion, open day-specific Google Docs, or run Gemini 3.8 Flash Grader. Courses with 2 or 3 scheduled days/week show — on off days.</div>
             </div>
           </div>
 
@@ -2017,25 +2041,28 @@ function downloadStandaloneIndex() {
               <thead>
                 <tr>
                   <th>Student</th>
-                  <th>Course & ${SELECTED_WEEK} Topic</th>
+                  <th>Course & ${SELECTED_WEEK} (${DAY_LABELS[SELECTED_DAY]}) Topic</th>
                   <th>Gradebook & Exam Readiness</th>
-                  <th>Weekly Days (M–F)</th>
+                  <th>Scheduled Days (M–F)</th>
                   <th>${SELECTED_DAY} Status</th>
-                  <th>Actions (Complete Day OR Grade with Gemini 3.8 Flash)</th>
+                  <th>Actions (Complete Day, Open Day Doc, OR Grade)</th>
                 </tr>
               </thead>
               <tbody>
                 ${courses.map(c => {
                   const dMap = c.dayStatus || {};
-                  const todayDone = Boolean(dMap[SELECTED_DAY]) || Boolean(c.dailyDone);
-                  const completedDaysCount = ['D1','D2','D3','D4','D5'].filter(k => dMap[k]).length;
+                  const schedDays = (Array.isArray(c.scheduledDays) && c.scheduledDays.length) ? c.scheduledDays : ['D1','D2','D3','D4','D5'];
+                  const isSchedToday = schedDays.includes(SELECTED_DAY);
+                  const todayDone = Boolean(dMap[SELECTED_DAY]);
+                  const completedDaysCount = schedDays.filter(k => dMap[k]).length;
                   const examDiag = getCourseExamDiagnostic(c);
+                  const dayTaskText = cleanDisplayMath((c.dailyPlan && c.dailyPlan[SELECTED_DAY]) || c.missionTask || '');
                   return `
                     <tr>
                       <td><strong>${c.cadet}</strong></td>
                       <td>
-                        <div style="font-weight:700;">${c.subject}</div>
-                        <div style="font-size:0.78rem; color:var(--text-muted);">${c.missionTask}</div>
+                        <div style="font-weight:700;">${c.subject} <span style="font-weight:500; font-size:0.74rem; color:var(--text-muted);">(${schedDays.length}d/wk)</span></div>
+                        <div style="font-size:0.78rem; color:var(--text-muted);">${dayTaskText}</div>
                       </td>
                       <td>
                         <strong>${c.score}</strong><br>
@@ -2049,16 +2076,22 @@ function downloadStandaloneIndex() {
                       <td>
                         ${['D1','D2','D3','D4','D5'].map((dk, idx) => {
                           const labels = ['M','T','W','Th','F'];
+                          const isSched = schedDays.includes(dk);
                           const done = Boolean(dMap[dk]);
+                          if (!isSched && !done) {
+                            return `<span class="day-dot" style="background:#f8fafc; color:#cbd5e1; border-style:dashed;"
+                                          title="${DAY_LABELS[dk]}: Off Day (${schedDays.length}-day/wk schedule)"
+                                          onclick="markDayCompletion('${c.id}', '${dk}', true, this)">—</span>`;
+                          }
                           return `<span class="day-dot ${done ? 'is-done' : 'is-missing'}"
                                         title="Toggle ${DAY_LABELS[dk]}"
                                         onclick="markDayCompletion('${c.id}', '${dk}', ${!done}, this)">${labels[idx]}</span>`;
                         }).join('')}
-                        <div style="font-size:0.72rem; color:var(--text-muted); margin-top:3px;">${completedDaysCount}/5 Days Done</div>
+                        <div style="font-size:0.72rem; color:var(--text-muted); margin-top:3px;">${completedDaysCount}/${schedDays.length} Scheduled Days Done</div>
                       </td>
                       <td>
-                        <span class="status-chip ${todayDone ? 'chip-done' : 'chip-missing'}">
-                          ${todayDone ? '✓ COMPLETED' : '⚠ MISSING / PENDING'}
+                        <span class="status-chip ${todayDone ? 'chip-done' : (!isSchedToday ? 'chip-warn' : 'chip-missing')}">
+                          ${todayDone ? '✓ COMPLETED' : (!isSchedToday ? '⏸ OFF TODAY' : '⚠ MISSING / PENDING')}
                         </span>
                       </td>
                       <td>
@@ -2066,12 +2099,12 @@ function downloadStandaloneIndex() {
                           ${!todayDone ? `
                             <button class="btn btn-success" style="padding:6px 10px; font-size:0.78rem;"
                               onclick="markDayCompletion('${c.id}', '${SELECTED_DAY}', true, this)">
-                              ✓ Complete Day (No Grade)
+                              ✓ Complete ${SELECTED_DAY}
                             </button>
                           ` : `
                             <button class="btn btn-secondary" style="padding:6px 10px; font-size:0.78rem;"
                               onclick="markDayCompletion('${c.id}', '${SELECTED_DAY}', false, this)">
-                              ↩ Undo Day
+                              ↩ Undo ${SELECTED_DAY}
                             </button>
                           `}
 
@@ -2081,8 +2114,13 @@ function downloadStandaloneIndex() {
                           </button>
 
                           <button class="btn btn-secondary" style="padding:6px 10px; font-size:0.78rem;"
-                            onclick="launchFullScreenDoc('${c.id}', 'Assignment', this)">
-                            📄 Doc
+                            onclick="launchFullScreenDoc('${c.id}', 'Assignment', this, '${SELECTED_DAY}')">
+                            📄 ${SELECTED_DAY} Doc
+                          </button>
+
+                          <button class="btn btn-secondary" style="padding:6px 10px; font-size:0.78rem;"
+                            onclick="launchFullScreenDoc('${c.id}', 'Quiz', this, 'D5')">
+                            🏆 Quiz Doc
                           </button>
                         </div>
                       </td>
@@ -2136,30 +2174,55 @@ function downloadStandaloneIndex() {
         });
     }
 
-    function launchFullScreenDoc(courseId, docType, btnEl) {
+    function launchFullScreenDoc(courseId, docType, btnEl, dayOverride) {
       const courses = (PORTAL_DATA && PORTAL_DATA.courses) ? PORTAL_DATA.courses : [];
       const course = courses.find(c => c.id === courseId);
       if (!course) return;
 
-      const origText = btnEl.innerText;
-      btnEl.disabled = true;
-      btnEl.innerText = 'Opening Editable Doc...';
+      const dayKey = dayOverride || SELECTED_DAY || 'D1';
+      const existingDayUrl = (docType === 'Quiz')
+        ? (course.quizUrl || (course.dailyDocUrls && course.dailyDocUrls.QUIZ) || '')
+        : ((course.dailyDocUrls && course.dailyDocUrls[dayKey]) || '');
+
+      const origText = btnEl ? btnEl.innerText : '';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerText = 'Opening ' + (docType === 'Quiz' ? 'Friday Quiz' : dayKey) + ' Doc...';
+      }
+
+      const dayReading = (course.dailyReading && course.dailyReading[dayKey]) || course.readingText || '';
+      const dayWorksheet = (course.dailyWorksheet && course.dailyWorksheet[dayKey]) || course.worksheetText || '';
+      const dayPlan = (course.dailyPlan && course.dailyPlan[dayKey]) || course.missionTask || '';
 
       google.script.run
         .withSuccessHandler(res => {
-          btnEl.disabled = false;
-          btnEl.innerText = origText;
+          if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.innerText = origText;
+          }
           if (res && res.ok && res.url) {
-            if (docType === 'Quiz') course.quizUrl = res.url;
-            else course.docUrl = res.url;
+            course.dailyDocUrls = course.dailyDocUrls || {};
+            if (docType === 'Quiz') {
+              course.quizUrl = res.url;
+              course.dailyDocUrls.QUIZ = res.url;
+            } else {
+              course.dailyDocUrls[dayKey] = res.url;
+              if (dayKey === SELECTED_DAY) course.docUrl = res.url;
+            }
+            const linkInput = document.getElementById('turnInLink');
+            if (linkInput && dayKey === SELECTED_DAY) {
+              linkInput.value = res.url;
+            }
             window.open(res.url, '_blank');
           } else {
             alert('Could not open document: ' + (res && res.error ? res.error : 'Unknown error'));
           }
         })
         .withFailureHandler(err => {
-          btnEl.disabled = false;
-          btnEl.innerText = origText;
+          if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.innerText = origText;
+          }
           alert('Document error: ' + err.message);
         })
         .resolveOrCreateAssignmentDoc({
@@ -2167,10 +2230,11 @@ function downloadStandaloneIndex() {
           cadet: course.cadet,
           subject: course.subject,
           week: SELECTED_WEEK,
+          day: dayKey,
           docType: docType,
-          missionTask: course.missionTask,
-          readingText: course.readingText,
-          existingUrl: docType === 'Quiz' ? course.quizUrl : course.docUrl
+          missionTask: cleanDisplayMath(dayPlan),
+          readingText: cleanDisplayMath(dayReading + '\n\n' + dayWorksheet),
+          existingUrl: existingDayUrl
         });
     }
 
@@ -2183,8 +2247,9 @@ function downloadStandaloneIndex() {
       const course = courses.find(c => c.id === courseId);
       if (!course) return;
 
-      TUTOR_HISTORY[courseId] = TUTOR_HISTORY[courseId] || [];
-      TUTOR_HISTORY[courseId].push({ role: 'student', text: question });
+      const histKey = courseId + '_' + SELECTED_DAY;
+      TUTOR_HISTORY[histKey] = TUTOR_HISTORY[histKey] || [];
+      TUTOR_HISTORY[histKey].push({ role: 'student', text: question });
       input.value = '';
       renderStudentPortal();
 
@@ -2194,25 +2259,29 @@ function downloadStandaloneIndex() {
         sendBtn.innerText = 'Thinking...';
       }
 
+      const dayReading = (course.dailyReading && course.dailyReading[SELECTED_DAY]) || course.readingText || '';
+      const dayWorksheet = (course.dailyWorksheet && course.dailyWorksheet[SELECTED_DAY]) || course.worksheetText || '';
+      const dayPlan = (course.dailyPlan && course.dailyPlan[SELECTED_DAY]) || course.missionTask || '';
+
       google.script.run
         .withSuccessHandler(res => {
-          TUTOR_HISTORY[courseId].push({
+          TUTOR_HISTORY[histKey].push({
             role: 'tutor',
-            text: (res && res.reply) ? res.reply : 'Let\'s look closely at the reading passage together!'
+            text: cleanDisplayMath((res && res.reply) ? res.reply : 'Let\'s look closely at today\'s reading passage together!')
           });
           renderStudentPortal();
           const box = document.getElementById('tutorChatBox');
           if (box) box.scrollTop = box.scrollHeight;
         })
         .withFailureHandler(err => {
-          TUTOR_HISTORY[courseId].push({ role: 'tutor', text: 'Tutor error: ' + err.message });
+          TUTOR_HISTORY[histKey].push({ role: 'tutor', text: 'Tutor error: ' + err.message });
           renderStudentPortal();
         })
         .askSocraticTutor({
           cadet: course.cadet,
-          subject: course.subject,
-          missionTask: course.missionTask,
-          readingText: course.readingText,
+          subject: course.subject + ' (' + SELECTED_WEEK + ' ' + DAY_LABELS[SELECTED_DAY] + ')',
+          missionTask: cleanDisplayMath(dayPlan),
+          readingText: cleanDisplayMath(dayReading + '\n\n' + dayWorksheet),
           question: question
         });
     }
