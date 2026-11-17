@@ -689,6 +689,89 @@ if (typeof google !== 'undefined' && google.script && google.script.run) {
     let TUTOR_HISTORY = {};
     let EXAM_STATE = {};
 
+    const NOTEBOOK_MAP = {
+  "N_BIBLE": {
+    "name": "📖 Nolan- Bible",
+    "url": "https://notebook.google.com/notebook/3d0aea63-e089-42eb-9ba6-351c41d3c790"
+  },
+  "N_PREALG": {
+    "name": "📚 Nolan Pre Algebra",
+    "url": "https://notebook.google.com/notebook/8214182b-89a2-450e-88e9-18cc6cf24aa2"
+  },
+  "N_ANIMAL": {
+    "name": "🐖 Nolan Animal Science",
+    "url": "https://notebook.google.com/notebook/f8d30132-7780-4008-91ba-0432ae96e2b0"
+  },
+  "N_HIST": {
+    "name": "📖 Nolan History",
+    "url": "https://notebook.google.com/notebook/8e68c8a1-ed0f-428d-ac17-5b6cc9600c6e"
+  },
+  "N_LOGIC": {
+    "name": "🎯 Nolan Logic",
+    "url": "https://notebook.google.com/notebook/6c80cf2e-37a5-47b7-a097-6b8f678debfe"
+  },
+  "N_SHAK": {
+    "name": "📜 A & N Shakespeare",
+    "url": "https://notebook.google.com/notebook/1f5a74bf-fc64-4bf7-bd26-3c4884899b60"
+  },
+  "N_HOME": {
+    "name": "🏫 A&N Homesteading",
+    "url": "https://notebook.google.com/notebook/cfc2c5b5-92ef-480c-99fa-81658ffe3def"
+  },
+  "N_LIFE": {
+    "name": "📋 A&N Life Skills",
+    "url": "https://notebook.google.com/notebook/49113e02-1bc4-46ec-b3dd-51ea042dc400"
+  },
+  "A_ALG1": {
+    "name": "📐 Ash Algebra",
+    "url": "https://notebook.google.com/notebook/c0189e95-0577-4806-adbc-850e8f0f27dd"
+  },
+  "A_ANAT": {
+    "name": "💀 Ash- Anatomy and Physiology",
+    "url": "https://notebook.google.com/notebook/cab526cf-0922-467a-ae73-7ae09cb97c46"
+  },
+  "A_BIBLE": {
+    "name": "📚 Ash Bible",
+    "url": "https://notebook.google.com/notebook/a3a00a98-b22d-496f-88cc-70dd17bc7178"
+  },
+  "A_HIST": {
+    "name": "📖 Ash History",
+    "url": "https://notebook.google.com/notebook/bafb5327-7165-4cf5-bcae-2542bea4911c"
+  },
+  "A_PHOTO": {
+    "name": "📷 Ash Photography",
+    "url": "https://notebook.google.com/notebook/483c1948-23b4-4d95-baa0-f017fb5c5b27"
+  },
+  "A_SHAK": {
+    "name": "📜 A & N Shakespeare",
+    "url": "https://notebook.google.com/notebook/1f5a74bf-fc64-4bf7-bd26-3c4884899b60"
+  },
+  "A_HOME": {
+    "name": "🏫 A&N Homesteading",
+    "url": "https://notebook.google.com/notebook/cfc2c5b5-92ef-480c-99fa-81658ffe3def"
+  },
+  "A_LIFE": {
+    "name": "📋 A&N Life Skills",
+    "url": "https://notebook.google.com/notebook/49113e02-1bc4-46ec-b3dd-51ea042dc400"
+  }
+};
+
+    function applyNotebookMeta(course) {
+      if (!course || !course.id) return course;
+      const meta = NOTEBOOK_MAP[course.id];
+      if (meta) {
+        if (!course.notebookUrl) course.notebookUrl = meta.url;
+        if (!course.notebookName) course.notebookName = meta.name;
+      }
+      return course;
+    }
+
+    function applyNotebookLinksToCourses(courses) {
+      if (Array.isArray(courses)) {
+        courses.forEach(applyNotebookMeta);
+      }
+    }
+
     const DAY_LABELS = {
       D1: 'Monday (Day 1)',
       D2: 'Tuesday (Day 2)',
@@ -1009,6 +1092,7 @@ if (typeof google !== 'undefined' && google.script && google.script.run) {
       google.script.run
         .withSuccessHandler(res => {
           PORTAL_DATA = res;
+          if (PORTAL_DATA && PORTAL_DATA.courses) applyNotebookLinksToCourses(PORTAL_DATA.courses);
           ensureSelectedCourse();
           renderApp();
         })
@@ -1366,6 +1450,7 @@ function downloadStandaloneIndex() {
         return;
       }
 
+      applyNotebookMeta(course);
       const bank = EXAM_BANK[course.id];
       const st = getCourseExamState(course.id);
       const metrics = computeExamMetrics(course.id);
@@ -1695,6 +1780,7 @@ function downloadStandaloneIndex() {
 
       const rawDayPlanText = (course.dailyPlan && course.dailyPlan[SELECTED_DAY]) || course.missionTask || '';
       const dayPlanText = cleanDisplayMath(rawDayPlanText);
+      applyNotebookMeta(course);
       const isTodayDone = Boolean(course.dayStatus && course.dayStatus[SELECTED_DAY]);
       const examDiag = getCourseExamDiagnostic(course);
 
@@ -1711,9 +1797,12 @@ function downloadStandaloneIndex() {
       if (DOC_TAB_MODE === 'quiz') rawActiveContent = weekQuizText;
       const activeContentText = cleanDisplayMath(rawActiveContent);
 
+      const dayLinksMap = course.dayLinks || {};
+      const dayFeedbackMap = course.dayFeedback || {};
       const activeDayDocUrl = (DOC_TAB_MODE === 'quiz')
         ? (course.quizUrl || (course.dailyDocUrls && course.dailyDocUrls.QUIZ) || '')
-        : ((course.dailyDocUrls && course.dailyDocUrls[SELECTED_DAY]) || course.submittedLink || course.docUrl || '');
+        : (dayLinksMap[SELECTED_DAY] || (course.dailyDocUrls && course.dailyDocUrls[SELECTED_DAY]) || (isTodayDone ? (course.submittedLink || course.docUrl || '') : (course.docUrl || '')));
+      const activeDayFeedback = dayFeedbackMap[SELECTED_DAY] || (isTodayDone ? (course.feedback || '') : '');
 
       const chatHistory = TUTOR_HISTORY[course.id + '_' + SELECTED_DAY] || [
         {
@@ -1839,9 +1928,9 @@ function downloadStandaloneIndex() {
                     placeholder="Paste your answers or summary here if turning in for grading..."></textarea>
                 </div>
 
-                ${course.feedback ? `
+                ${activeDayFeedback ? `
                   <div class="daily-focus-banner" style="margin:0;">
-                    <strong>Latest Feedback:</strong><br>${cleanDisplayMath(course.feedback)}
+                    <strong>Latest Feedback (${SELECTED_DAY}):</strong><br>${cleanDisplayMath(activeDayFeedback)}
                   </div>
                 ` : ''}
 
@@ -2301,11 +2390,16 @@ function downloadStandaloneIndex() {
         .withSuccessHandler(res => {
           btnEl.disabled = false;
           if (res && res.ok) {
-            course.dailyDone = true;
+            course.dayStatus = res.dayStatus || course.dayStatus || {};
+            course.dayStatus[SELECTED_DAY] = true;
+            course.dailyDone = Boolean(res.dailyDone);
             course.score = res.score || course.score;
+            course.dayFeedback = course.dayFeedback || {};
+            course.dayFeedback[SELECTED_DAY] = res.feedback || '';
             course.feedback = res.feedback || '';
+            course.dayLinks = course.dayLinks || {};
+            course.dayLinks[SELECTED_DAY] = linkVal;
             course.submittedLink = linkVal;
-            course.dayStatus = res.dayStatus || course.dayStatus;
             renderApp();
           } else {
             btnEl.innerText = '📤 Turn In Assignment & Grade';
@@ -2337,6 +2431,7 @@ function downloadStandaloneIndex() {
       const course = courses.find(c => c.id === courseId);
       if (!course) return;
 
+      const submittedUrlForDay = (course.dayLinks && course.dayLinks[SELECTED_DAY]) || (course.dailyDocUrls && course.dailyDocUrls[SELECTED_DAY]) || course.docUrl || course.submittedLink || '';
       btnEl.disabled = true;
       btnEl.innerText = 'Grading...';
 
@@ -2344,10 +2439,15 @@ function downloadStandaloneIndex() {
         .withSuccessHandler(res => {
           btnEl.disabled = false;
           if (res && res.ok) {
-            course.dailyDone = true;
+            course.dayStatus = res.dayStatus || course.dayStatus || {};
+            course.dayStatus[SELECTED_DAY] = true;
+            course.dailyDone = Boolean(res.dailyDone);
             course.score = res.score || course.score;
+            course.dayFeedback = course.dayFeedback || {};
+            course.dayFeedback[SELECTED_DAY] = res.feedback || '';
             course.feedback = res.feedback || '';
-            course.dayStatus = res.dayStatus || course.dayStatus;
+            course.dayLinks = course.dayLinks || {};
+            course.dayLinks[SELECTED_DAY] = submittedUrlForDay;
             renderApp();
             alert(`${course.cadet} — ${course.subject} (${SELECTED_WEEK}):\nScore: ${res.score}\n\n${res.feedback}`);
           } else {
@@ -2368,7 +2468,7 @@ function downloadStandaloneIndex() {
           day: SELECTED_DAY,
           subject: course.subject,
           missionTask: course.missionTask,
-          submittedLink: course.submittedLink || course.docUrl,
+          submittedLink: submittedUrlForDay,
           docUrl: course.docUrl,
           quizUrl: course.quizUrl
         });
