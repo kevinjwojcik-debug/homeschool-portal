@@ -634,7 +634,7 @@
       : _rawLockedRole;
     let CURRENT_VIEW = LOCKED_ROLE;
 
-    const _rawWeek = 'W13';
+    const _rawWeek = (function () { const t = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Detroit' }); let w = 'W13'; [['W14', '2026-12-14'], ['W15', '2027-01-04'], ['W16', '2027-01-11']].forEach(function (x) { if (t >= x[1]) w = x[0]; }); return w; })();
     let rawWeekVal = (!_rawWeek || _rawWeek.indexOf('<' + '?') !== -1 || _rawWeek === 'undefined') ? (_urlParams.get('week') || 'W13') : (_urlParams.get('week') || _rawWeek);
     let SELECTED_WEEK = String(rawWeekVal).startsWith('W') ? String(rawWeekVal) : ('W' + rawWeekVal);
 
@@ -777,6 +777,20 @@ if (typeof google !== 'undefined' && google.script && google.script.run) {
       D4: 'Thursday (Dec 10)',
       D5: 'Friday (Dec 11)'
     };
+    const WEEK_DAY_LABELS = {
+      W12: ['Monday (Nov 30)', 'Tuesday (Dec 1)', 'Wednesday (Dec 2)', 'Thursday (Dec 3)', 'Friday (Dec 4)'],
+      W13: ['Monday (Dec 7)', 'Tuesday (Dec 8)', 'Wednesday (Dec 9)', 'Thursday (Dec 10)', 'Friday (Dec 11)'],
+      W14: ['Monday (Dec 14)', 'Tuesday (Dec 15)', 'Wednesday (Dec 16)', 'Thursday (Dec 17)', 'Friday (Dec 18)'],
+      W15: ['Monday (Jan 4)', 'Tuesday (Jan 5)', 'Wednesday (Jan 6)', 'Thursday (Jan 7)', 'Friday (Jan 8)'],
+      W16: ['Monday (Jan 11)', 'Tuesday (Jan 12)', 'Wednesday (Jan 13)', 'Thursday (Jan 14)', 'Friday (Jan 15)']
+    };
+    function refreshDayLabels() {
+      const m = WEEK_DAY_LABELS[SELECTED_WEEK];
+      if (!m) return;
+      ['D1', 'D2', 'D3', 'D4', 'D5'].forEach(function (k, i) { DAY_LABELS[k] = m[i]; });
+    }
+    refreshDayLabels();
+
 
     
 
@@ -1149,7 +1163,7 @@ if (typeof google !== 'undefined' && google.script && google.script.run) {
     }
 
     function onWeekChange(newWk) {
-      SELECTED_WEEK = newWk;
+      SELECTED_WEEK = newWk; refreshDayLabels();
       STUDENT_SUBVIEW = 'daily';
       fetchPortalData();
     }
@@ -1292,7 +1306,7 @@ function renderApp() {
     function renderHeader() {
       const header = document.getElementById('headerBar');
       const courses = (PORTAL_DATA && PORTAL_DATA.courses) ? PORTAL_DATA.courses : [];
-      const weeks = ['W1','W2','W3','W4','W5','W6','W7','W8','W9','W10','W11','W12','W13'];
+      const weeks = ['W1','W2','W3','W4','W5','W6','W7','W8','W9','W10','W11','W12','W13','W14','W15','W16'];
 
       if (CURRENT_VIEW === 'ash' || CURRENT_VIEW === 'nolan') {
         const isAsh = CURRENT_VIEW === 'ash';
@@ -1821,7 +1835,7 @@ function downloadStandaloneIndex() {
       const dayWorksheet = (course.dailyWorksheet && course.dailyWorksheet[SELECTED_DAY])
         ? course.dailyWorksheet[SELECTED_DAY]
         : (course.worksheetText || dayReading || '');
-      const weekQuizText = course.quizText || 'Friday Mastery Quiz questions open in Google Docs.';
+      const weekQuizText = course.quizText || 'Weekly Mastery Quiz questions open in Google Docs.';
 
       let rawActiveContent = dayReading;
       if (DOC_TAB_MODE === 'worksheet') rawActiveContent = dayWorksheet;
@@ -1903,7 +1917,7 @@ function downloadStandaloneIndex() {
                   📝 Open ${DAY_LABELS[SELECTED_DAY]} Google Doc
                 </button>
                 <button class="btn btn-secondary" onclick="launchFullScreenDoc('${course.id}', 'Quiz', this, 'D5')">
-                  🏆 Open Friday Quiz Google Doc
+                  🏆 Open Quiz / Exam Google Doc
                 </button>
                 <button class="btn btn-exam-toggle" onclick="toggleStudentExamHub('exam_prep')">
                   🎯 Semester Exam Prep
@@ -1930,7 +1944,7 @@ function downloadStandaloneIndex() {
                 📝 2. Daily Worksheet (${SELECTED_DAY})
               </button>
               <button class="mode-tab ${DOC_TAB_MODE === 'quiz' ? 'active' : ''}" onclick="setDocTab('quiz')">
-                🏆 3. Friday Quiz (${SELECTED_WEEK})
+                🏆 3. Quiz / Exam (${SELECTED_WEEK})
               </button>
             </div>
 
@@ -2333,7 +2347,7 @@ function downloadStandaloneIndex() {
       const origText = btnEl ? btnEl.innerText : '';
       if (btnEl) {
         btnEl.disabled = true;
-        btnEl.innerText = 'Opening ' + (docType === 'Quiz' ? 'Friday Quiz' : dayKey) + ' Doc...';
+        btnEl.innerText = 'Opening ' + (docType === 'Quiz' ? 'Quiz / Exam' : dayKey) + ' Doc...';
       }
 
       const dayReading = (course.dailyReading && course.dailyReading[dayKey]) || course.readingText || '';
